@@ -11,6 +11,7 @@
     ../../modules/gaming.nix
     ../../modules/users.nix
     ../../modules/battery-blink.nix
+    ../../modules/wireguard.nix
   ];
 
   networking.hostName = "t-800";

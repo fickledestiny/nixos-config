@@ -28,6 +28,7 @@
         "temperature"
         "disk"
         "network"
+        "custom/vpn"
         "pulseaudio"
         "battery"
         "idle_inhibitor"
@@ -142,6 +143,15 @@
         tooltip = true;
       };
 
+      "custom/vpn" = {
+        exec = "~/.config/waybar/vpn.sh status";
+        return-type = "json";
+        interval = 5;
+        signal = 8;
+        tooltip = true;
+        on-click = "~/.config/waybar/vpn.sh toggle";
+      };
+
       "custom/power" = {
         format = "⏻";
         tooltip-format = "Power menu";
@@ -224,7 +234,8 @@
       #tray,
       #idle_inhibitor,
       #power-profiles-daemon,
-      #custom-power {
+      #custom-power,
+      #custom-vpn {
         margin: 4px 2px;
         padding: 0 12px;
         background-color: rgba(30, 30, 46, 0.7);
@@ -283,6 +294,10 @@
       #power-profiles-daemon.balanced { color: #a6e3a1; }
       #power-profiles-daemon.power-saver { color: #89b4fa; }
 
+      #custom-vpn { color: #6c7086; }
+      #custom-vpn.connected { color: #a6e3a1; }
+      #custom-vpn.connecting { color: #f9e2af; }
+
       #custom-nixdirty {
         margin: 4px 2px;
         padding: 0 12px;
@@ -317,6 +332,45 @@
         *Reboot)   systemctl reboot ;;
         *Hibernate) systemctl hibernate ;;
         *Logout)   niri msg action quit ;;
+      esac
+    '';
+  };
+
+  # Toggle/status for the "home" WireGuard VPN (defined in modules/wireguard.nix)
+  home.file.".config/waybar/vpn.sh" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env bash
+      CON="home"
+      nmcli=${pkgs.networkmanager}/bin/nmcli
+
+      state() { $nmcli -g GENERAL.STATE connection show "$CON" 2>/dev/null; }
+
+      case "''${1:-status}" in
+        toggle)
+          if [ -n "$(state)" ]; then
+            $nmcli connection down "$CON"
+          else
+            $nmcli connection up "$CON" \
+              || ${pkgs.libnotify}/bin/notify-send "VPN" "Failed to connect $CON"
+          fi
+          pkill -RTMIN+8 waybar
+          ;;
+        status)
+          case "$(state)" in
+            activated)
+              ip=$($nmcli -g IP4.ADDRESS connection show "$CON" | head -n1)
+              ${pkgs.jq}/bin/jq -cn --arg ip "$ip" \
+                '{text: "󰖂 VPN", tooltip: ("Home VPN connected\n" + $ip + "\nClick to disconnect"), class: "connected"}'
+              ;;
+            activating)
+              printf '%s\n' '{"text":"󰖂 …","tooltip":"Home VPN connecting…","class":"connecting"}'
+              ;;
+            *)
+              printf '%s\n' '{"text":"󰖂","tooltip":"Home VPN off\nClick to connect","class":"disconnected"}'
+              ;;
+          esac
+          ;;
       esac
     '';
   };

@@ -10,6 +10,8 @@ let
     # Secret provider definitions
     PROXYMOX_ITEM="proxmox"
     RUSTFS_ITEM="rustfs"
+    WIREGUARD_ITEM="wireguard-home"  # password = private key, custom fields: peer_public_key, endpoint
+    WIREGUARD_ENV="/var/lib/secrets/wireguard-home.env"  # read by modules/wireguard.nix
 
     sync_service() {
         local service="$1"
@@ -18,9 +20,10 @@ let
         case "$service" in
             proxmox) item="$PROXYMOX_ITEM" ;;
             rustfs) item="$RUSTFS_ITEM" ;;
+            wireguard) item="$WIREGUARD_ITEM" ;;
             *)
                 echo "Error: Unknown service '$service'" >&2
-                echo "Available services: proxmox rustfs" >&2
+                echo "Available services: proxmox rustfs wireguard" >&2
                 return 1
                 ;;
         esac
@@ -29,8 +32,8 @@ let
 
         # Get secret from Bitwarden
         local SECRET_JSON
-        SECRET_JSON=$("${pkgs.rbw}/bin/rbw" get "$item" --raw 2>/dev/null) || {
-            echo "Error: Failed to retrieve '$item' from Bitwarden" >&2
+        SECRET_JSON=$("${pkgs.rbw}/bin/rbw" get "$item" --raw) || {
+            echo "Error: Failed to retrieve '$item' from Bitwarden (run 'rbw sync' if it was added recently)" >&2
             return 1
         }
 
@@ -108,6 +111,33 @@ EOCFG
                 export AWS_REGION="$AWS_REGION"
                 ;;
 
+            wireguard)
+                local WG_PRIVATE_KEY WG_PEER_PUBLIC_KEY WG_ENDPOINT
+                WG_PRIVATE_KEY=$(echo "$SECRET_JSON" | "${pkgs.jq}/bin/jq" -r '.data.password // empty') || return 1
+                WG_PEER_PUBLIC_KEY=$(echo "$SECRET_JSON" | "${pkgs.jq}/bin/jq" -r '[.fields[]? | select(.name == "peer_public_key") | .value][0] // empty') || return 1
+                WG_ENDPOINT=$(echo "$SECRET_JSON" | "${pkgs.jq}/bin/jq" -r '[.fields[]? | select(.name == "endpoint") | .value][0] // empty') || return 1
+                if [ -z "$WG_PRIVATE_KEY" ]; then
+                    echo "Error: '$item' has no password (private key)" >&2
+                    return 1
+                fi
+                if [ -z "$WG_PEER_PUBLIC_KEY" ] || [ -z "$WG_ENDPOINT" ]; then
+                    echo "Error: '$item' needs custom fields 'peer_public_key' and 'endpoint' (host:port)" >&2
+                    return 1
+                fi
+
+                # System-level secret: NetworkManager-ensure-profiles (root) reads
+                # it at boot, so it must live in a root-only file, not in ~.
+                echo "Writing $WIREGUARD_ENV (sudo required)..."
+                printf 'HOME_WG_PRIVATE_KEY=%s\nHOME_WG_PEER_PUBLIC_KEY=%s\nHOME_WG_ENDPOINT=%s\n' \
+                    "$WG_PRIVATE_KEY" "$WG_PEER_PUBLIC_KEY" "$WG_ENDPOINT" \
+                    | sudo sh -c "umask 077 && mkdir -p '$(dirname "$WIREGUARD_ENV")' && cat > '$WIREGUARD_ENV'" \
+                    || return 1
+                sudo systemctl restart NetworkManager-ensure-profiles.service || return 1
+
+                echo "$service secrets synced successfully!"
+                return 0
+                ;;
+
             *)
                 echo "Error: No handler for service '$service'" >&2
                 return 1
@@ -153,6 +183,7 @@ EOF
         echo "No services specified, syncing all services..."
         sync_service "proxmox" || true
         sync_service "rustfs" || true
+        sync_service "wireguard" || true
     else
         # Sync specified services
         for service in "$@"; do
