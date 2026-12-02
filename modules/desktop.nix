@@ -60,6 +60,15 @@
 
   services.gvfs.enable = true;
 
+  # Bluetooth (Intel AX/AC adapter) + Blueman GUI/tray applet
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+    # Experimental features expose headset battery level to UPower/desktop
+    settings.General.Experimental = true;
+  };
+  services.blueman.enable = true;
+
   # System packages required by the desktop session
   environment.systemPackages = with pkgs; [
     wofi
