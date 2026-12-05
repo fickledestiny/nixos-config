@@ -2,9 +2,10 @@
 
 {
   home.packages = with pkgs; [
-    thunar
-    thunar-archive-plugin
-    thunar-volman
+    (thunar.override {
+      thunarPlugins = [ thunar-archive-plugin thunar-volman ];
+    })
+    xarchiver             # archive manager backend for thunar-archive-plugin
     tumbler               # thumbnails
     ffmpegthumbnailer     # video thumbnails
     gvfs                  # trash, network shares, MTP

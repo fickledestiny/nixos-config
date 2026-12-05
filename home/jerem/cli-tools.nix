@@ -20,6 +20,8 @@
     k9s
     tfswitch
     rsync
+    unzip
+    zip
     rclone
     jq
     yq-go
