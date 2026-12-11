@@ -15,9 +15,6 @@
     delta
     fastfetch
     libnotify
-    kubectl
-    kubernetes-helm
-    k9s
     tfswitch
     rsync
     unzip
@@ -27,6 +24,13 @@
     yq-go
     uv
     python3
+    gh
+    glow      # markdown viewer
+    viddy     # modern `watch`
+    dnsutils  # dig, nslookup
+    openssl
+    sqlite
+    gum       # prompts in shell scripts
   ];
 
   # uv's downloaded Pythons are generic-linux binaries that can't run on NixOS;

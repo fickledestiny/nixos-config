@@ -17,6 +17,7 @@
     ./pi.nix
     ./claude.nix
     ./cli-tools.nix
+    ./kubernetes.nix
     ./proxmox.nix
     ./secrets.nix
   ];
