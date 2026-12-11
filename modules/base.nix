@@ -50,6 +50,12 @@
     usbutils
   ];
 
+  # `locate <name>`: fast file search (index updated daily)
+  services.locate = {
+    enable = true;
+    package = pkgs.plocate;
+  };
+
   services.openssh = {
     enable = true;
     settings = {

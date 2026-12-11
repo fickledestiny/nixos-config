@@ -3,6 +3,7 @@
 {
   home.packages = [ pkgs.mako ];
 
+  xdg.configFile."mako/config".onChange = "${pkgs.mako}/bin/makoctl reload || true";
   xdg.configFile."mako/config".text = ''
     background-color=#1e1e2e
     text-color=#cdd6f4

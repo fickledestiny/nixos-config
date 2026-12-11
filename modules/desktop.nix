@@ -29,6 +29,14 @@
       xdg-desktop-portal-gtk
       xdg-desktop-portal-gnome
     ];
+    # Use the gtk portal for file dialogs. Keep the other niri defaults.
+    config.niri = {
+      default = [ "gnome" "gtk" ];
+      "org.freedesktop.impl.portal.Access" = "gtk";
+      "org.freedesktop.impl.portal.Notification" = "gtk";
+      "org.freedesktop.impl.portal.Secret" = "gnome-keyring";
+      "org.freedesktop.impl.portal.FileChooser" = "gtk";
+    };
   };
 
   # Sound (PipeWire)

@@ -27,6 +27,26 @@
 
   programs.home-manager.enable = true;
 
+  home.activation.createUserDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/pictures/screenshots" "$HOME/projects"
+  '';
+
+  # Lowercase XDG user dirs; unused ones point to $HOME
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+    setSessionVariables = true;
+    download = "${config.home.homeDirectory}/downloads";
+    pictures = "${config.home.homeDirectory}/pictures";
+    documents = "${config.home.homeDirectory}/documents";
+    projects = "${config.home.homeDirectory}/projects";
+    desktop = null;
+    music = null;
+    videos = null;
+    templates = null;
+    publicShare = null;
+  };
+
   xdg.configFile."fastfetch/config.jsonc".text = ''
     {
       "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",

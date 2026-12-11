@@ -1,5 +1,37 @@
 { pkgs, config, lib, ... }:
 
+let
+  # Small desktop actions bound to keys below.
+  niri-action = pkgs.writeShellApplication {
+    name = "niri-action";
+    runtimeInputs = with pkgs; [ jq wofi cliphist wl-clipboard util-linux ];
+    text = ''
+      # niri, kitty and zellij come from the session PATH.
+      case "''${1:-}" in
+        scratch)
+          # Floating zellij "scratch" terminal. niri cannot hide a window: close it.
+          # The zellij session keeps the shells.
+          win=$(niri msg -j windows | jq -c '[.[] | select(.app_id == "scratch")][0] // empty')
+          if [[ -z $win ]]; then
+            setsid -f kitty --class scratch zellij attach -c scratch >/dev/null 2>&1
+          elif [[ $(jq -r .is_focused <<<"$win") == true ]]; then
+            niri msg action close-window --id "$(jq -r .id <<<"$win")"
+          else
+            niri msg action focus-window --id "$(jq -r .id <<<"$win")"
+          fi
+          ;;
+        clipboard)
+          item=$(cliphist list | wofi --dmenu -p clipboard) || exit 0
+          cliphist decode <<<"$item" | wl-copy
+          ;;
+        *)
+          echo "usage: niri-action scratch|clipboard" >&2
+          exit 2
+          ;;
+      esac
+    '';
+  };
+in
 {
   # Niri config. The niri-flake home-manager module is not imported here;
   # we manage the config file directly for clarity and portability.
@@ -13,6 +45,7 @@
                 layout "fr"
                 variant "azerty"
             }
+            numlock
         }
         touchpad {
             tap
@@ -59,10 +92,9 @@
         skip-at-startup
     }
 
-    screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+    screenshot-path "~/pictures/screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
     environment {
-        DISPLAY ":0"
         QT_QPA_PLATFORM "wayland"
         GTK_THEME "Adwaita-dark"
     }
@@ -77,6 +109,9 @@
         Mod+E            { spawn "thunar"; }
         Mod+D            { spawn "wofi" "--show" "drun"; }
         Mod+B            { spawn "firefox"; }
+        Mod+Shift+H      { spawn "kitty" "herdr"; }
+        Mod+Return       { spawn "niri-action" "scratch"; }
+        Mod+V            { spawn "niri-action" "clipboard"; }
         Mod+L            { spawn "swaylock" "--screenshots" "--clock" "--indicator" "--indicator-radius" "100" "--indicator-thickness" "7" "--effect-blur" "7x5" "--effect-vignette" "0.5:0.5" "--color" "1e1e2ebb" "--font" "JetBrainsMono Nerd Font" "--inside-color" "1e1e2e88" "--ring-color" "89b4faff" "--key-hl-color" "a6e3a1ff" "--text-color" "cdd6f4ff" "--line-color" "00000000" "--separator-color" "00000000" "--fade-in" "0.2"; }
         Mod+Shift+Q      { close-window; }
         Mod+Shift+E      { quit; }
@@ -100,6 +135,10 @@
         Mod+Shift+Right { move-column-right; }
         Mod+Shift+Up    { move-window-up; }
         Mod+Shift+Down  { move-window-down; }
+        Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+        Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+        Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
+        Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
 
         Mod+F1 { focus-workspace 1; }
         Mod+F2 { focus-workspace 2; }
@@ -125,6 +164,13 @@
         geometry-corner-radius 10
         clip-to-geometry true
     }
+
+    window-rule {
+        match app-id="^scratch$"
+        open-floating true
+        default-column-width { proportion 0.5; }
+        default-window-height { proportion 0.5; }
+    }
   '';
 
   # Wrapper scripts for swayidle — niri socket path is dynamic, must be resolved at runtime
@@ -149,4 +195,9 @@
       niri msg action power-on-monitors
     '';
   };
+
+  home.packages = [ niri-action ];
+
+  # Clipboard history, picked with Mod+V
+  services.cliphist.enable = true;
 }
