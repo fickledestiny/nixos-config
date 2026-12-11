@@ -23,6 +23,7 @@
       ];
       modules-right = [
         "custom/nixdirty"
+        "custom/claude"
         "cpu"
         "memory"
         "temperature"
@@ -136,6 +137,15 @@
         };
       };
 
+      # Claude Code token usage (ccusage); click for the full report
+      "custom/claude" = {
+        exec = "~/.config/waybar/claude-usage.sh";
+        return-type = "json";
+        interval = 300;
+        tooltip = true;
+        on-click = "kitty -e ~/.config/waybar/claude-report.sh";
+      };
+
       "custom/nixdirty" = {
         exec = "~/.config/waybar/nix-dirty.sh";
         return-type = "json";
@@ -235,6 +245,7 @@
       #idle_inhibitor,
       #power-profiles-daemon,
       #custom-power,
+      #custom-claude,
       #custom-vpn {
         margin: 4px 2px;
         padding: 0 12px;
@@ -261,6 +272,7 @@
       #disk { color: #94e2d5; }
 
       #network { color: #a6e3a1; }
+      #custom-claude { color: #fab387; }
       #temperature { color: #fab387; }
       #temperature.critical { color: #f38ba8; }
       #idle_inhibitor.activated { color: #f38ba8; }
@@ -373,6 +385,16 @@
           ;;
       esac
     '';
+  };
+
+  home.file.".config/waybar/claude-usage.sh" = {
+    source = ../../assets/scripts/claude-usage.sh;
+    executable = true;
+  };
+
+  home.file.".config/waybar/claude-report.sh" = {
+    source = ../../assets/scripts/claude-report.sh;
+    executable = true;
   };
 
   home.file.".config/waybar/nix-dirty.sh" = {

@@ -15,7 +15,7 @@
     ./zellij.nix
     ./ssh.nix
     ./pi.nix
-    ./claude.nix
+    ./claude-code.nix
     ./cli-tools.nix
     ./kubernetes.nix
     ./vim.nix
