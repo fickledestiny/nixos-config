@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, osConfig, ... }:
 
 {
   programs.zsh = {
@@ -14,13 +14,50 @@
       share = true;
     };
 
+    shellAliases = {
+      ls = "ls --color=auto";
+      ll = "ls -lah";
+      la = "ls -A";
+      grep = "grep --color=auto";
+      diff = "diff --color=auto";
+      ip = "ip --color=auto";
+      cat = "bat --style=plain --paging=never";
+      tree = "eza --tree";
+      top = "btop";
+      cp = "cp -iv";
+      mv = "mv -iv";
+      rm = "rm -iv";
+      mkdir = "mkdir -pv";
+      df = "df -h";
+      du = "du -sh";
+      rebuild = "sudo nixos-rebuild switch --flake /etc/nixos#${osConfig.networking.hostName}";
+
+      # Secrets management
+      sync-secrets-proxmox = "sync-secrets proxmox";
+      sync-secrets-rustfs = "sync-secrets rustfs";
+      proxmox-env = "load-proxmox-env";
+      rustfs-env = "load-rustfs-env";
+
+      # Kubernetes
+      k = "kubectl";
+      kctx = "kubie ctx";
+      kns = "kubie ns";
+      kd = "kubectl describe";
+      kdn = "kubectl describe node";
+      kdp = "kubectl describe pod";
+      kgp = "kubectl get pods -o wide | grep";
+      ko = ''kubectl get pods -A -o wide | grep -Evi "running|completed"'';
+      ks = "kubectl --namespace kube-system";
+      kgaa = "kubectl api-resources --verbs=list --namespaced -o name | xargs -n 1 kubectl get --show-kind --ignore-not-found";
+    };
+
     oh-my-zsh = {
       enable = true;
       theme = ""; # disabled in favour of starship prompt
       plugins = [
         "git"
         "sudo"           # press ESC twice to prefix last cmd with sudo
-        "docker"
+        "podman"
         "systemd"
         "extract"        # `x archive.tar.gz` extracts anything
         "z"              # jump to frecent directories
@@ -78,29 +115,6 @@
         done
       fi
 
-      # Useful aliases
-      alias ls='ls --color=auto'
-      alias ll='ls -lah'
-      alias la='ls -A'
-      alias grep='grep --color=auto'
-      alias diff='diff --color=auto'
-      alias ip='ip --color=auto'
-      alias cat='bat --style=plain --paging=never'
-      alias tree='eza --tree'
-      alias top='btop'
-      alias cp='cp -iv'
-      alias mv='mv -iv'
-      alias rm='rm -iv'
-      alias mkdir='mkdir -pv'
-      alias df='df -h'
-      alias du='du -sh'
-      alias rebuild='sudo nixos-rebuild switch --flake /etc/nixos#t-800'
-      # Secrets management aliases
-      alias sync-secrets='sync-secrets'
-      alias sync-secrets-proxmox='sync-secrets proxmox'
-      alias sync-secrets-rustfs='sync-secrets rustfs'
-      alias proxmox-env='load-proxmox-env'
-      alias rustfs-env='load-rustfs-env'
       # Show system info on terminal start
       fastfetch
     '';
@@ -144,6 +158,13 @@
     enable = true;
     enableZshIntegration = true;
     defaultOptions = [ "--height 40%" "--border" "--color=dark" ];
+  };
+
+  # direnv: auto-load .envrc / `use flake` per project
+  programs.direnv = {
+    enable = true;
+    enableZshIntegration = true;
+    nix-direnv.enable = true;
   };
 
   # zoxide (smarter cd, works alongside oh-my-zsh z)
