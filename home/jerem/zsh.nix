@@ -35,6 +35,7 @@
       # Secrets management
       sync-secrets-proxmox = "sync-secrets proxmox";
       sync-secrets-rustfs = "sync-secrets rustfs";
+      sync-secrets-ha = "sync-secrets ha-mcp";
       proxmox-env = "load-proxmox-env";
       rustfs-env = "load-rustfs-env";
 
