@@ -18,6 +18,7 @@
     ./claude.nix
     ./cli-tools.nix
     ./kubernetes.nix
+    ./vim.nix
     ./proxmox.nix
     ./secrets.nix
   ];
