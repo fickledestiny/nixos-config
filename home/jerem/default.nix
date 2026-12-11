@@ -13,6 +13,7 @@
     ./mako.nix
     ./thunar.nix
     ./zellij.nix
+    ./herdr.nix
     ./ssh.nix
     ./pi.nix
     ./claude-code.nix
