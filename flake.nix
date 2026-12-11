@@ -25,6 +25,7 @@
   outputs = { self, nixpkgs, home-manager, niri, nur, disko, ... }@inputs:
     let
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
     in {
       nixosConfigurations = {
         t-800 = nixpkgs.lib.nixosSystem {
@@ -45,6 +46,15 @@
             }
           ];
         };
+      };
+
+      # `nix run .#vm` builds this config and boots it in a QEMU window
+      # (see virtualisation.vmVariant in hosts/t-800).
+      apps.${system}.vm = {
+        type = "app";
+        program = toString (pkgs.writeShellScript "run-t-800-vm" ''
+          exec ${self.nixosConfigurations.t-800.config.system.build.vm}/bin/run-t-800-vm "$@"
+        '');
       };
     };
 }
