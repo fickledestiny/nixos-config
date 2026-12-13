@@ -15,6 +15,7 @@
     ../../modules/podman.nix
     ../../modules/virtualization.nix
     ../../modules/nix-ld.nix
+    ../../modules/browser.nix
   ];
 
   networking.hostName = "t-800";
