@@ -16,7 +16,7 @@ My NixOS configuration.
 | **Terminal** | Kitty |
 | **Shell** | Zsh + Oh-My-Zsh + Starship |
 | **Editor** | Helix |
-| **Browser** | Firefox + uBlock Origin + Bitwarden |
+| **Browser** | Helium (Firefox kept as fallback) |
 | **File manager** | Thunar |
 | **Image viewer** | Loupe |
 | **Multiplexer** | Zellij |

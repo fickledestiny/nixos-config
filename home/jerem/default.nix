@@ -7,6 +7,7 @@
     ./kitty.nix
     ./helix.nix
     ./firefox.nix
+    ./helium.nix
     ./git.nix
     ./waybar.nix
     ./zsh.nix
@@ -103,7 +104,7 @@
   home.sessionVariables = {
     EDITOR = "hx";
     TERMINAL = "kitty";
-    BROWSER = "firefox";
+    BROWSER = "helium";
     XDG_DATA_DIRS = "$HOME/.nix-profile/share:$HOME/.local/share:/run/current-system/sw/share:/etc/profiles/per-user/$USER/share";
   };
 

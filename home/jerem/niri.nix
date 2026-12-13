@@ -108,7 +108,7 @@ in
         Mod+T            { spawn "kitty"; }
         Mod+E            { spawn "thunar"; }
         Mod+D            { spawn "wofi" "--show" "drun"; }
-        Mod+B            { spawn "firefox"; }
+        Mod+B            { spawn "helium"; }
         Mod+Shift+H      { spawn "kitty" "herdr"; }
         Mod+Return       { spawn "niri-action" "scratch"; }
         Mod+V            { spawn "niri-action" "clipboard"; }
