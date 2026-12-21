@@ -16,6 +16,7 @@
     ../../modules/virtualization.nix
     ../../modules/nix-ld.nix
     ../../modules/browser.nix
+    ../../modules/printing.nix
   ];
 
   networking.hostName = "t-800";
