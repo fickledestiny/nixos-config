@@ -2,7 +2,10 @@
 
 let
   host = "EPSON3946DE.home";
-  epsonscan2 = pkgs.epsonscan2.override { withNonFreePlugins = true; };
+  epsonscan2 = pkgs.epsonscan2.override {
+    withNonFreePlugins = true;
+    withGui = false;
+  };
 in
 {
   services.printing = {
@@ -26,10 +29,7 @@ in
     extraBackends = [ epsonscan2 ];
   };
 
-  environment.systemPackages = [
-    epsonscan2
-    pkgs.simple-scan
-  ];
+  environment.systemPackages = [ pkgs.simple-scan ];
 
   home-manager.users.jerem.home.file.".epsonscan2/Network/epsonscan2.conf".text = ''
     [Network]
